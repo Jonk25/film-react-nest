@@ -1,15 +1,40 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { LoggerService, ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
+import { DevLogger } from './logger/dev.logger';
+import { JsonLogger } from './logger/json.logger';
+import { TskvLogger } from './logger/tskv.logger';
 import 'dotenv/config';
 
+function getLogger(): LoggerService {
+  switch (process.env.LOGGER_FORMAT) {
+    case 'json':
+      return new JsonLogger();
+    case 'tskv':
+      return new TskvLogger();
+    case 'dev':
+    default:
+      return new DevLogger();
+  }
+}
+
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
+
+  app.useLogger(getLogger());
   app.setGlobalPrefix('api/afisha');
-  // Глобальная валидация DTO: проверка полей по декораторам class-validator,
-  // whitelist отбрасывает поля, не описанные в DTO
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    }),
+  );
+
   app.enableCors();
   await app.listen(3000);
 }
+
 bootstrap();
