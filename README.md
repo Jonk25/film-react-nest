@@ -1,12 +1,14 @@
+## Развёрнутое приложение
+
+Приложение доступно по адресу:
+[http://jonk.students.nomorepartiessite.ru/](http://jonk.students.nomorepartiessite.ru/)
+
+API списка фильмов:
+[http://jonk.students.nomorepartiessite.ru/api/afisha/films/](http://jonk.students.nomorepartiessite.ru/api/afisha/films/)
+
 # FILM!
 
 ## Установка
-
-### MongoDB
-
-Установите MongoDB скачав дистрибутив с официального сайта или с помощью пакетного менеджера вашей ОС. Также можно воспользоваться Docker (см. ветку `feat/docker`.
-
-Выполните скрипт `test/mongodb_initial_stub.js` в консоли `mongo`.
 
 ### Бэкенд
 
