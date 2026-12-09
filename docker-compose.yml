@@ -1,17 +1,96 @@
-version: '3.8'
-
 services:
-  pg:
-    image: postgres:16
-    container_name: postgres_container
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: films
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - pg-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - film-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: ghcr.io/jonk25/film-backend:latest
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_DRIVER: postgres
+      DATABASE_URL: postgres://database:5432/${POSTGRES_DB}
+      DATABASE_USERNAME: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      LOGGER_FORMAT: ${LOGGER_FORMAT:-dev}
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - film-network
+
+  frontend:
+    image: ghcr.io/jonk25/film-frontend:latest
+    build:
+      context: ./frontend
+    restart: "no"
+    volumes:
+      - frontend-dist:/output
+    networks:
+      - film-network
+
+  nginx:
+    image: ghcr.io/jonk25/film-nginx:latest
+    build:
+      context: ./nginx
+    restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "80:80"
+    volumes:
+      - frontend-dist:/usr/share/nginx/html:ro
+    depends_on:
+      frontend:
+        condition: service_completed_successfully
+      backend:
+        condition: service_started
+    networks:
+      - film-network
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "8080:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - film-network
 
 volumes:
-  pg-data:
+  postgres-data:
+  pgadmin-data:
+  frontend-dist:
+
+networks:
+  film-network:
+    driver: bridge
