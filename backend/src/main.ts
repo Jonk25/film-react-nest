@@ -3,7 +3,7 @@ import { LoggerService, ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { DevLogger } from './logger/dev.logger';
 import { JsonLogger } from './logger/json.logger';
-import { TskvLogger } from './logger/tskv.logger';
+import { TSKVLogger } from './logger/tskv.logger';
 import 'dotenv/config';
 
 function getLogger(): LoggerService {
@@ -11,7 +11,7 @@ function getLogger(): LoggerService {
     case 'json':
       return new JsonLogger();
     case 'tskv':
-      return new TskvLogger();
+      return new TSKVLogger();
     case 'dev':
     default:
       return new DevLogger();

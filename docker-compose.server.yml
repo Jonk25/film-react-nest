@@ -62,27 +62,8 @@ services:
     networks:
       - film-network
 
-  pgadmin:
-    image: dpage/pgadmin4:8
-    restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
-    ports:
-      - "8080:80"
-    volumes:
-      - pgadmin-data:/var/lib/pgadmin
-    depends_on:
-      database:
-        condition: service_healthy
-    networks:
-      - film-network
-
 volumes:
   postgres-data:
-  pgadmin-data:
   frontend-dist:
 
 networks:

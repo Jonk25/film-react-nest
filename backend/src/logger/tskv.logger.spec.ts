@@ -1,10 +1,10 @@
-import { TskvLogger } from './tskv.logger';
+import { TSKVLogger } from './tskv.logger';
 
-describe('TskvLogger', () => {
-  let logger: TskvLogger;
+describe('TSKVLogger', () => {
+  let logger: TSKVLogger;
 
   beforeEach(() => {
-    logger = new TskvLogger();
+    logger = new TSKVLogger();
   });
 
   afterEach(() => {
@@ -29,15 +29,10 @@ describe('TskvLogger', () => {
       );
     });
 
-    it('escapes tabs and line breaks inside a message', () => {
-      const output = logger.formatMessage(
-        'warn',
-        'first line\nsecond line\tend',
-      );
+    it('escapes equal signs and backslashes', () => {
+      const output = logger.formatMessage('log', 'key=value\\path');
 
-      expect(output).toBe(
-        'tskv\tlevel=warn\t' + 'message=first line\\nsecond line\\tend',
-      );
+      expect(output).toBe('tskv\tlevel=log\tmessage=key\\=value\\\\path');
     });
   });
 
